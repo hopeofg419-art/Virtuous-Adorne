@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Virtuous Adorne Admin</title>
+<style>
+:root{--white:#FFFFFF;--mist:#EFE7F8;--lav:#B79BD6;--plum:#6B3F8C;--ink:#2E2733;--deep:#2A1238;--muted:#5B5262;--err:#9B1C31;--ok:#1F6B3A}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.top{background:var(--deep);color:#fff;padding:16px}
+.top-in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:20px;font-weight:700}
+.top small{color:#E5D9F2;font-size:14px;word-break:break-all}
+main{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+h2{font-size:22px;margin:0 0 12px;color:var(--deep)}
+label{display:block;font-weight:600;margin:16px 0 6px}
+.hint{color:var(--muted);font-size:15px;margin:4px 0 0}
+input[type=text],input[type=email],input[type=password],input[type=number],select{width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--lav);border-radius:0}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;font:inherit;font-weight:700;border:2px solid var(--plum);background:var(--plum);color:#fff;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.line{background:#fff;color:var(--plum)}
+.btn.danger{background:#fff;color:var(--err);border-color:var(--err)}
+.btn.block{width:100%}
+.btn.small{min-height:44px;padding:8px 14px;font-size:16px}
+.card{border:2px solid var(--lav);padding:20px;margin:16px 0;background:#fff}
+.msg{margin:16px 0;padding:12px 14px;border:2px solid;font-weight:600}
+.msg.err{color:var(--err);border-color:var(--err)}
+.msg.ok{color:var(--ok);border-color:var(--ok)}
+.row{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--mist)}
+.thumb{width:84px;height:84px;object-fit:cover;background:var(--mist);flex:none}
+.row-body{flex:1;min-width:0}
+.row-title{font-weight:700;overflow-wrap:anywhere}
+.row-meta{color:var(--muted);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;margin:4px 6px 0 0;border:1.5px solid var(--plum);color:var(--plum)}
+.tag.off{border-color:var(--muted);color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:8px 0 4px}
+.toolbar>div{flex:1;min-width:180px}
+.preview{display:block;max-width:240px;width:100%;margin-top:10px;background:var(--mist)}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:18px}
+.check input{width:28px;height:28px;margin:2px 0 0;flex:none;accent-color:var(--plum)}
+.check span{font-weight:600}
+.confirm{margin-top:10px;padding:12px;border:2px solid var(--err)}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><h1>Virtuous Adorne Admin</h1><div id="who"></div></div></header>
+<main id="app" aria-live="polite"><p>Loading...</p></main>
+
+<script src="/config.js"></script>
+<script src="/vendor/supabase.js"></script>
+<script>
+(function () {
+  'use strict';
+  var CATS = [
+    ['berets', 'Berets'], ['beanies', 'Beanies'], ['earrings', 'Earrings'], ['scrunchies', 'Scrunchies'],
+    ['headbands', 'Headbands'], ['ties', 'Ties'], ['bags', 'Bags'], ['tops', 'Crochet tops'], ['jackets', 'Crochet jackets']
+  ];
+  var CAT_NAME = {}; CATS.forEach(function (c) { CAT_NAME[c[0]] = c[1]; });
+  var FRONT_MAX = 4;     // how many photos per category can be on the shop front
+  var BUCKET = 'product-photos';
+  var MAX_PX = 1000;
+
+  var cfg = window.VA_CONFIG || {};
+  var app = document.getElementById('app');
+  var who = document.getElementById('who');
+  var sb = null;
+  var S = { ready: false, user: null, isAdmin: false, products: [], filter: 'all', form: null, file: null, fileUrl: '', confirmId: null, busy: false, msg: null };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function naira(n) { return n == null ? '' : '₦' + Number(n).toLocaleString('en-NG'); }
+  function setMsg(kind, text) { S.msg = text ? { kind: kind, text: text } : null; }
+  function errText(e) { return (e && (e.message || e.error_description)) ? String(e.message || e.error_description) : 'Something went wrong. Please try again.'; }
+
+  /* ---------- data ---------- */
+  function loadProducts() {
+    return sb.from('products').select('*').order('category', { ascending: true }).order('created_at', { ascending: true })
+      .then(function (r) { if (r.error) throw r.error; S.products = r.data || []; });
+  }
+  function frontCount(cat, exceptId) {
+    return S.products.filter(function (p) { return p.category === cat && p.show_on_front && p.active && p.id !== exceptId; }).length;
+  }
+  function storagePath(url) {
+    var m = String(url || '').match(/\/object\/public\/product-photos\/(.+)$/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      if (!/^image\//.test(file.type)) return reject(new Error('Please choose a photo (JPG or PNG).'));
+      if (file.size > 25 * 1024 * 1024) return reject(new Error('That photo is too big. Choose one under 25 MB.'));
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, MAX_PX / Math.max(w, h));
+        var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+        var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not prepare that photo.')); }, 'image/jpeg', 0.8);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('That file could not be read as a photo.')); };
+      img.src = url;
+    });
+  }
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+
+  /* ---------- views ---------- */
+  function msgHtml() { return S.msg ? '<div class="msg ' + S.msg.kind + '" role="' + (S.msg.kind === 'err' ? 'alert' : 'status') + '">' + esc(S.msg.text) + '</div>' : ''; }
+
+  function viewSetup() {
+    app.innerHTML = '<div class="card"><h2>Setup needed</h2><p>Open <strong>config.js</strong> and paste the Supabase project URL and public (anon) key, then reload this page.</p></div>';
+  }
+  function viewLogin() {
+    who.innerHTML = '';
+    app.innerHTML = '<div class="card"><h2>Owner log in</h2>' + msgHtml() +
+      '<form id="login" novalidate>' +
+      '<label for="em">Email</label><input id="em" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required>' +
+      '<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>' +
+      '<p style="margin-top:20px"><button class="btn block" type="submit"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Logging in...' : 'Log in') + '</button></p></form></div>';
+    document.getElementById('login').addEventListener('submit', onLogin);
+  }
+  function viewNotAllowed() {
+    who.innerHTML = '<small>' + esc(S.user.email) + '</small> <button class="btn line small" data-act="logout" type="button">Log out</button>';
+    app.innerHTML = '<div class="card"><h2>Not allowed</h2><p>This account is not allowed to change products. Log out and use the owner account.</p></div>';
+  }
+  function rowHtml(p) {
+    var tags = '';
+    if (p.show_on_front) tags += '<span class="tag">On shop front</span>';
+    if (!p.active) tags += '<span class="tag off">Hidden from customers</span>';
+    if (p.style) tags += '<span class="tag off">' + esc(p.style) + '</span>';
+    var conf = S.confirmId === p.id
+      ? '<div class="confirm" role="alertdialog" aria-label="Confirm delete"><strong>Delete this product for good?</strong><div class="actions"><button class="btn danger small" data-act="delete-yes" data-id="' + esc(p.id) + '" type="button">Yes, delete</button><button class="btn line small" data-act="delete-no" type="button">Cancel</button></div></div>'
+      : '';
+    return '<div class="row"><img class="thumb" src="' + esc(p.image_url) + '" alt="" loading="lazy">' +
+      '<div class="row-body"><div class="row-title">' + esc(p.look) + '</div>' +
+      '<div class="row-meta">' + esc(CAT_NAME[p.category] || p.category) + ' &middot; ' + (p.price != null ? '<strong>' + naira(p.price) + '</strong>' : 'range price') + '</div>' + tags +
+      '<div class="actions">' +
+      '<button class="btn line small" data-act="edit" data-id="' + esc(p.id) + '" type="button">Edit</button>' +
+      '<button class="btn line small" data-act="front" data-id="' + esc(p.id) + '" type="button">' + (p.show_on_front ? 'Remove from front' : 'Put on front') + '</button>' +
+      '<button class="btn line small" data-act="toggle" data-id="' + esc(p.id) + '" type="button">' + (p.active ? 'Hide' : 'Show again') + '</button>' +
+      '<button class="btn danger small" data-act="delete" data-id="' + esc(p.id) + '" type="button">Delete</button>' +
+      '</div>' + conf + '</div></div>';
+  }
+  function viewList() {
+    who.innerHTML = '<small>' + esc(S.user.email) + '</small> <button class="btn line small" data-act="logout" type="button">Log out</button>';
+    var opts = '<option value="all">All categories</option>' + CATS.map(function (c) { return '<option value="' + c[0] + '"' + (S.filter === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('');
+    var list = S.products.filter(function (p) { return S.filter === 'all' || p.category === S.filter; });
+    app.innerHTML = '<h2>Products</h2>' + msgHtml() +
+      '<div class="toolbar"><div><label for="flt" style="margin-top:0">Show</label><select id="flt">' + opts + '</select></div>' +
+      '<div><button class="btn block" data-act="new" type="button">+ Add a product</button></div></div>' +
+      '<p class="hint">' + list.length + ' product' + (list.length === 1 ? '' : 's') + '. Up to ' + FRONT_MAX + ' photos per category can be on the shop front.</p>' +
+      '<div>' + (list.length ? list.map(rowHtml).join('') : '<p>Nothing here yet.</p>') + '</div>';
+    document.getElementById('flt').addEventListener('change', function (e) { S.filter = e.target.value; S.confirmId = null; render(); });
+  }
+  function viewForm() {
+    var f = S.form, isNew = !f.id;
+    who.innerHTML = '<small>' + esc(S.user.email) + '</small> <button class="btn line small" data-act="logout" type="button">Log out</button>';
+    var catOpts = CATS.map(function (c) { return '<option value="' + c[0] + '"' + (f.category === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('');
+    var styleOpts = [['', 'Not applicable'], ['Embellished', 'Embellished'], ['Non-embellished', 'Non-embellished']].map(function (s) { return '<option value="' + s[0] + '"' + (f.style === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('');
+    app.innerHTML = '<h2>' + (isNew ? 'Add a product' : 'Edit product') + '</h2><div id="fmsg">' + msgHtml() + '</div>' +
+      '<form id="pform" class="card" novalidate>' +
+      '<label for="f-cat" style="margin-top:0">Category</label><select id="f-cat">' + catOpts + '</select>' +
+      '<label for="f-look">What is it?</label><input id="f-look" type="text" maxlength="120" value="' + esc(f.look) + '" placeholder="e.g. Black beret with shells and pearls">' +
+      '<p class="hint">Short and clear. The customer sees this in their order.</p>' +
+      '<label for="f-style">Style</label><select id="f-style">' + styleOpts + '</select>' +
+      '<label for="f-price">Price in naira</label><input id="f-price" type="number" inputmode="numeric" min="1" step="1" value="' + esc(f.price == null ? '' : f.price) + '" placeholder="e.g. 5000">' +
+      '<p class="hint">Leave empty to show the category price range and confirm the price on WhatsApp.</p>' +
+      '<label for="f-photo">Photo' + (isNew ? '' : ' (leave empty to keep the current one)') + '</label><input id="f-photo" type="file" accept="image/*">' +
+      '<p class="hint" id="f-chosen">' + (S.file ? 'Chosen photo: <strong>' + esc(S.file.name) + '</strong>' : '') + '</p>' +
+      '<img id="f-prev" class="preview" alt="Photo preview" src="' + esc(S.file ? S.fileUrl : (f.image_url || '')) + '"' + ((S.file || f.image_url) ? '' : ' hidden') + '>' +
+      '<div class="check"><input id="f-front" type="checkbox"' + (f.show_on_front ? ' checked' : '') + '><label for="f-front" style="margin:0"><span>Show this photo on the shop front</span><p class="hint">Only ' + FRONT_MAX + ' per category. The rest are on the product page.</p></label></div>' +
+      '<p style="margin-top:24px"><button class="btn block" type="submit"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Saving...' : 'Save') + '</button></p>' +
+      '<p><button class="btn line block" data-act="cancel" type="button"' + (S.busy ? ' disabled' : '') + '>Cancel</button></p></form>';
+    document.getElementById('pform').addEventListener('submit', onSave);
+    document.getElementById('f-photo').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0]; var prev = document.getElementById('f-prev');
+      if (S.fileUrl) { URL.revokeObjectURL(S.fileUrl); S.fileUrl = ''; }
+      S.file = file || null;
+      document.getElementById('f-chosen').innerHTML = file ? 'Chosen photo: <strong>' + esc(file.name) + '</strong>' : '';
+      if (!file) { if (f.image_url) { prev.src = f.image_url; } else { prev.hidden = true; } return; }
+      S.fileUrl = URL.createObjectURL(file); prev.src = S.fileUrl; prev.hidden = false;
+    });
+  }
+  function render() {
+    if (!S.ready) return;
+    if (!sb) return viewSetup();
+    if (!S.user) return viewLogin();
+    if (!S.isAdmin) return viewNotAllowed();
+    return S.form ? viewForm() : viewList();
+  }
+
+  /* ---------- actions ---------- */
+  function onLogin(e) {
+    e.preventDefault();
+    var em = document.getElementById('em').value.trim(), pw = document.getElementById('pw').value;
+    if (!em || !pw) { setMsg('err', 'Enter your email and password.'); return render(); }
+    S.busy = true; setMsg(null); render();
+    sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) {
+      if (r.error) throw r.error;
+      S.user = r.data.user; return afterLogin();
+    }).catch(function (err) {
+      S.busy = false; S.user = null;
+      setMsg('err', /invalid login/i.test(errText(err)) ? 'That email or password is not right.' : errText(err)); render();
+    });
+  }
+  function afterLogin() {
+    return sb.rpc('is_admin').then(function (r) {
+      if (r.error) throw r.error;
+      S.isAdmin = r.data === true;
+      return S.isAdmin ? loadProducts() : null;
+    }).then(function () { S.busy = false; setMsg(null); render(); });
+  }
+  function logout() {
+    sb.auth.signOut().then(function () { S.user = null; S.isAdmin = false; S.products = []; S.form = null; setMsg(null); render(); });
+  }
+  function clearFile() { if (S.fileUrl) { URL.revokeObjectURL(S.fileUrl); } S.file = null; S.fileUrl = ''; }
+  function findP(id) { return S.products.filter(function (p) { return p.id === id; })[0]; }
+  function blankForm() { return { id: null, category: S.filter !== 'all' ? S.filter : 'berets', look: '', style: '', price: null, image_url: '', show_on_front: false }; }
+
+  function onSave(e) {
+    e.preventDefault();
+    if (S.busy) return;
+    var f = S.form;
+    var cat = document.getElementById('f-cat').value;
+    var look = document.getElementById('f-look').value.trim();
+    var style = document.getElementById('f-style').value;
+    var priceRaw = document.getElementById('f-price').value.trim();
+    var front = document.getElementById('f-front').checked;
+    var file = S.file;
+    var price = null;
+    if (priceRaw !== '') {
+      price = Number(priceRaw);
+      if (!/^\d+$/.test(priceRaw) || price < 1 || price > 10000000) { return formErr('Price must be a whole number of naira, for example 5000.'); }
+    }
+    if (look.length < 2) { return formErr('Say what the product is (at least 2 letters).'); }
+    if (!f.id && !file) { return formErr('Add a photo.'); }
+    if (front && frontCount(cat, f.id) >= FRONT_MAX) { return formErr('The shop front already has ' + FRONT_MAX + ' photos for ' + (CAT_NAME[cat] || cat) + '. Take one off the front first.'); }
+    // keep what was typed if validation fails
+    S.form = { id: f.id, category: cat, look: look, style: style, price: price, image_url: f.image_url, show_on_front: front };
+    S.busy = true; setMsg(null); render();
+    var oldPath = f.id ? storagePath(f.image_url) : null, newPath = null, newUrl = f.image_url;
+    var step = Promise.resolve();
+    if (file) {
+      step = shrink(file).catch(function (e) { clearFile(); throw e; }).then(function (blob) {
+        newPath = cat + '/' + uuid() + '.jpg';
+        return sb.storage.from(BUCKET).upload(newPath, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        newUrl = sb.storage.from(BUCKET).getPublicUrl(newPath).data.publicUrl;
+      });
+    }
+    step.then(function () {
+      var row = { category: cat, look: look, style: style, price: price, image_url: newUrl, show_on_front: front };
+      return f.id ? sb.from('products').update(row).eq('id', f.id) : sb.from('products').insert(row);
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      if (file && oldPath) { sb.storage.from(BUCKET).remove([oldPath]); }
+      return loadProducts();
+    }).then(function () {
+      S.busy = false; S.form = null; clearFile(); S.filter = cat; setMsg('ok', 'Saved.'); render();
+    }).catch(function (err) {
+      if (newPath) { sb.storage.from(BUCKET).remove([newPath]); }
+      S.busy = false; setMsg('err', errText(err)); render();
+    });
+  }
+  function formErr(text) { /* show a message on the open form without redrawing it, so typed values and the chosen photo stay */
+    setMsg('err', text);
+    var box = document.getElementById('fmsg');
+    if (box) { box.innerHTML = msgHtml(); if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' }); }
+  }
+  function simpleUpdate(id, patch, okText) {
+    S.busy = true; setMsg(null);
+    sb.from('products').update(patch).eq('id', id).then(function (r) {
+      if (r.error) throw r.error; return loadProducts();
+    }).then(function () { S.busy = false; setMsg('ok', okText); render(); })
+      .catch(function (err) { S.busy = false; setMsg('err', errText(err)); render(); });
+  }
+  function doDelete(id) {
+    var p = findP(id); if (!p) return;
+    var path = storagePath(p.image_url);
+    S.busy = true; setMsg(null);
+    sb.from('products').delete().eq('id', id).then(function (r) {
+      if (r.error) throw r.error;
+      if (path) { sb.storage.from(BUCKET).remove([path]); }
+      return loadProducts();
+    }).then(function () { S.busy = false; S.confirmId = null; setMsg('ok', 'Deleted.'); render(); })
+      .catch(function (err) { S.busy = false; setMsg('err', errText(err)); render(); });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!t || t.disabled) return;
+    var act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    if (act === 'logout') return logout();
+    if (act === 'new') { clearFile(); S.form = blankForm(); setMsg(null); return render(); }
+    if (act === 'cancel') { S.form = null; clearFile(); setMsg(null); return render(); }
+    if (act === 'edit') { var p = findP(id); if (p) { clearFile(); S.form = { id: p.id, category: p.category, look: p.look, style: p.style, price: p.price, image_url: p.image_url, show_on_front: p.show_on_front }; setMsg(null); render(); } return; }
+    if (act === 'toggle') { var q = findP(id); if (q && !q.active && q.show_on_front && frontCount(q.category, q.id) >= FRONT_MAX) { setMsg('err', 'The shop front already has ' + FRONT_MAX + ' photos for ' + (CAT_NAME[q.category] || q.category) + '. Take one off the front before showing this one again, or remove it from the front.'); return render(); } if (q) simpleUpdate(id, { active: !q.active }, q.active ? 'Hidden from customers.' : 'Visible to customers again.'); return; }
+    if (act === 'front') {
+      var r = findP(id); if (!r) return;
+      if (!r.show_on_front && frontCount(r.category, r.id) >= FRONT_MAX) { setMsg('err', 'The shop front already has ' + FRONT_MAX + ' photos for ' + (CAT_NAME[r.category] || r.category) + '. Take one off the front first.'); return render(); }
+      return simpleUpdate(id, { show_on_front: !r.show_on_front }, r.show_on_front ? 'Taken off the shop front.' : 'Now on the shop front.');
+    }
+    if (act === 'delete') { S.confirmId = id; setMsg(null); return render(); }
+    if (act === 'delete-no') { S.confirmId = null; return render(); }
+    if (act === 'delete-yes') return doDelete(id);
+  });
+
+  /* ---------- start ---------- */
+  function start() {
+    var okCfg = cfg.supabaseUrl && cfg.supabaseAnonKey && !/^YOUR_/.test(cfg.supabaseUrl) && !/^YOUR_/.test(cfg.supabaseAnonKey);
+    if (okCfg && window.supabase && window.supabase.createClient) {
+      sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+    }
+    S.ready = true;
+    if (!sb) return render();
+    sb.auth.getSession().then(function (r) {
+      var sess = r.data && r.data.session;
+      if (sess && sess.user) { S.user = sess.user; return afterLogin(); }
+      render();
+    }).catch(function () { render(); });
+    sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') { S.user = null; S.isAdmin = false; render(); } });
+  }
+  start();
+})();
+</script>
+</body>
+</html>
