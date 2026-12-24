@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Virtuous Adorne Admin</title>
+<style>
+:root{--white:#FFFFFF;--mist:#EFE7F8;--lav:#B79BD6;--plum:#6B3F8C;--ink:#2E2733;--deep:#2A1238;--muted:#5B5262;--err:#9B1C31;--ok:#1F6B3A}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.top{background:var(--deep);color:#fff;padding:16px}
+.top-in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:20px;font-weight:700}
+.top small{color:#E5D9F2;font-size:14px;word-break:break-all}
+main{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+h2{font-size:22px;margin:0 0 12px;color:var(--deep)}
+label{display:block;font-weight:600;margin:16px 0 6px}
+.hint{color:var(--muted);font-size:15px;margin:4px 0 0}
+input[type=text],input[type=email],input[type=password],input[type=number],select{width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--lav);border-radius:0}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;font:inherit;font-weight:700;border:2px solid var(--plum);background:var(--plum);color:#fff;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.line{background:#fff;color:var(--plum)}
+.btn.danger{background:#fff;color:var(--err);border-color:var(--err)}
+.btn.block{width:100%}
+.btn.small{min-height:44px;padding:8px 14px;font-size:16px}
+.card{border:2px solid var(--lav);padding:20px;margin:16px 0;background:#fff}
+.msg{margin:16px 0;padding:12px 14px;border:2px solid;font-weight:600}
+.msg.err{color:var(--err);border-color:var(--err)}
+.msg.ok{color:var(--ok);border-color:var(--ok)}
+.row{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--mist)}
+.thumb{width:84px;height:84px;object-fit:cover;background:var(--mist);flex:none}
+.row-body{flex:1;min-width:0}
+.row-title{font-weight:700;overflow-wrap:anywhere}
+.row-meta{color:var(--muted);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;margin:4px 6px 0 0;border:1.5px solid var(--plum);color:var(--plum)}
+.tag.off{border-color:var(--muted);color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:8px 0 4px}
+.toolbar>div{flex:1;min-width:180px}
+.preview{display:block;max-width:240px;width:100%;margin-top:10px;background:var(--mist)}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:18px}
+.check input{width:28px;height:28px;margin:2px 0 0;flex:none;accent-color:var(--plum)}
+.check span{font-weight:600}
+.confirm{margin-top:10px;padding:12px;border:2px solid var(--err)}
+.tabs{display:flex;gap:6px;margin:0 0 16px}
+.rstars{color:var(--plum);font-size:20px;letter-spacing:2px;line-height:1}
+.rvc p{margin:8px 0 0;overflow-wrap:anywhere;white-space:pre-line}
+.tab{flex:1;min-width:0;min-height:48px;padding:6px 4px;font-size:15px;line-height:1.15;font:inherit;font-weight:700;border:2px solid var(--plum);background:#fff;color:var(--plum);cursor:pointer}
+.tab[aria-current=page]{background:var(--plum);color:#fff}
+.req{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--lav);padding:14px;margin:10px 0;cursor:pointer}
+.req.new{border-color:var(--plum);border-left-width:8px}
+.req-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.req-title{font-weight:700;overflow-wrap:anywhere}
+.req-meta{color:var(--muted);font-size:15px;margin-top:2px}
+.tag.new{background:var(--plum);color:#fff}
+.tag.paid,.tag.delivered{border-color:var(--ok);color:var(--ok)}
+.tag.cancelled{border-color:var(--err);color:var(--err)}
+dl.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:10px 0}
+dl.kv dt{color:var(--muted);font-weight:600}
+dl.kv dd{margin:0;overflow-wrap:anywhere}
+.item{padding:10px 0;border-bottom:1px solid var(--mist)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.photos a{display:block;border:2px solid var(--lav);background:var(--mist)}
+.photos img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.seg .btn[aria-pressed=true]{background:var(--plum);color:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.kpi{border:2px solid var(--lav);padding:12px;background:#fff}
+.kpi b{display:block;font-size:24px;line-height:1.2;color:var(--deep);overflow-wrap:anywhere}
+.kpi span{color:var(--muted);font-size:14px}
+.kpi.main{grid-column:1/-1;border-color:var(--plum)}
+.kpi.main b{font-size:32px}
+.pipe{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--lav);padding:12px 14px;margin:8px 0;cursor:pointer;min-height:48px}
+.bar{display:grid;grid-template-columns:104px 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.bar i{display:block;height:16px;background:var(--plum);min-width:2px}
+.bar .none{background:var(--mist)}
+.feed{list-style:none;margin:8px 0 0;padding:0}
+.feed li{padding:9px 0;border-bottom:1px solid var(--mist)}
+.tl{list-style:none;margin:8px 0 0;padding:0 0 0 18px;border-left:3px solid var(--lav)}
+.tl li{position:relative;padding:0 0 14px 6px}
+.tl li::before{content:"";position:absolute;left:-26px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--plum);border:2px solid #fff}
+.tl small{display:block;color:var(--muted)}
+textarea{width:100%;min-height:96px;padding:10px 12px;font:inherit;color:var(--ink);border:2px solid var(--lav);border-radius:0}
+textarea:focus{outline:3px solid var(--plum);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><h1>Virtuous Adorne Admin</h1><div id="who"></div></div></header>
+<main id="app" aria-live="polite"><p>Loading...</p></main>
+
+<script src="/config.js"></script>
+<script src="/vendor/supabase.js"></script>
+<script>
+(function () {
+  'use strict';
+  var CATS = [
+    ['berets', 'Berets'], ['beanies', 'Beanies'], ['earrings', 'Earrings'], ['scrunchies', 'Scrunchies'],
+    ['headbands', 'Headbands'], ['ties', 'Ties'], ['bags', 'Bags'], ['tops', 'Crochet tops'], ['jackets', 'Crochet jackets']
+  ];
+  var CAT_NAME = {}; CATS.forEach(function (c) { CAT_NAME[c[0]] = c[1]; });
+  var FRONT_MAX = 4;     // how many photos per category can be on the shop front
+  var BUCKET = 'product-photos';
+  var MAX_PX = 1000;
+
+  var cfg = window.VA_CONFIG || {};
+  var app = document.getElementById('app');
+  var who = document.getElementById('who');
+  var sb = null;
+  var S = { ready: false, user: null, isAdmin: false, tab: 'orders', period: '7', reqs: [], reqKind: 'all', reqStatus: 'all', reqQ: '', openId: null, sigs: {}, reqConfirm: false, products: [], revs: [], revFilter: 'pending', revForm: null, revConfirm: null, filter: 'all', form: null, file: null, fileUrl: '', confirmId: null, busy: false, msg: null };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function naira(n) { return n == null ? '' : '₦' + Number(n).toLocaleString('en-NG'); }
+  function setMsg(kind, text) { S.msg = text ? { kind: kind, text: text } : null; }
+  function errText(e) { return (e && (e.message || e.error_description)) ? String(e.message || e.error_description) : 'Something went wrong. Please try again.'; }
+
+  /* ---------- data ---------- */
+  function loadProducts() {
+    return sb.from('products').select('*').order('category', { ascending: true }).order('created_at', { ascending: true })
+      .then(function (r) { if (r.error) throw r.error; S.products = r.data || []; });
+  }
+  var REQ_BUCKET = 'request-photos';
+  var STATUSES = [['new', 'New'], ['in_progress', 'In progress'], ['paid', 'Paid'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
+  var STATUS_NAME = {}; STATUSES.forEach(function (x) { STATUS_NAME[x[0]] = x[1]; });
+  function loadRequests() {
+    return sb.from('requests').select('*').order('created_at', { ascending: false }).limit(1000)
+      .then(function (r) { if (r.error) throw r.error; S.reqs = r.data || []; });
+  }
+  function loadReviews() {
+    return sb.from('reviews').select('*').order('created_at', { ascending: false }).limit(500)
+      .then(function (r) { if (r.error) throw r.error; S.revs = r.data || []; });
+  }
+  function revCount(st) { return S.revs.filter(function (r) { return r.status === st; }).length; }
+  function starsText(n) { n = Math.max(0, Math.min(5, Number(n) || 0)); return '\u2605\u2605\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606\u2606\u2606'.slice(0, 5 - n); }
+  function findRev(id) { return S.revs.filter(function (r) { return r.id === id; })[0]; }
+  function newCount() { return S.reqs.filter(function (r) { return r.status === 'new'; }).length; }
+  function findReq(id) { return S.reqs.filter(function (r) { return r.id === id; })[0]; }
+  function when(iso) { try { return new Date(iso).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+  function waNum(phone) {
+    var d = String(phone || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (d.indexOf('234') === 0) return d;
+    if (d.charAt(0) === '0') return '234' + d.slice(1);
+    return d;
+  }
+  /* ---------- sales and timeline ---------- */
+  function amountOf(r) {
+    if (r.amount_paid != null) return Number(r.amount_paid);
+    var d = r.details || {};
+    if (d.total != null) return Number(d.total) || 0;
+    return Number(r.subtotal) || 0;
+  }
+  function isSale(r) { return r.status === 'paid' || r.status === 'delivered'; }
+  function events(r) {
+    var ev = [{ status: 'received', at: r.created_at }];
+    (r.history || []).forEach(function (h) { if (h && h.at) ev.push({ status: h.status, at: h.at }); });
+    return ev;
+  }
+  function paidAt(r) {
+    var h = (r.history || []).filter(function (x) { return x.status === 'paid'; })[0] || (r.history || []).filter(function (x) { return x.status === 'delivered'; })[0];
+    return new Date(h ? h.at : r.created_at);
+  }
+  function startOfDay(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+  function periodStart(p) {
+    var now = new Date(), t = startOfDay(now);
+    if (p === 'today') return t;
+    if (p === '7') { t.setDate(t.getDate() - 6); return t; }
+    if (p === '30') { t.setDate(t.getDate() - 29); return t; }
+    if (p === 'month') return new Date(now.getFullYear(), now.getMonth(), 1);
+    return new Date(0);
+  }
+  var PERIODS = [['today', 'Today'], ['7', '7 days'], ['30', '30 days'], ['month', 'This month'], ['all', 'All time']];
+  function dur(ms) {
+    if (!(ms >= 0)) return '-';
+    var m = Math.round(ms / 60000);
+    if (m < 60) return m + ' min';
+    var h = ms / 3600000;
+    if (h < 48) return (Math.round(h * 10) / 10) + ' hours';
+    return (Math.round(ms / 86400000 * 10) / 10) + ' days';
+  }
+  function durDays(ms) {
+    if (!(ms >= 0)) return '-';
+    var d = ms / 86400000;
+    if (d < 1) return 'Under 1 day';
+    var r = Math.round(d * 10) / 10;
+    return r + (r === 1 ? ' day' : ' days');
+  }
+  function dayLabel(d) { try { return d.toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
+  function dayKey(d) { return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+  function salesData() {
+    var from = periodStart(S.period);
+    var sales = S.reqs.filter(function (r) { return isSale(r) && paidAt(r) >= from; });
+    var sum = 0; sales.forEach(function (r) { sum += amountOf(r); });
+    var byDay = {};
+    sales.forEach(function (r) { var k = dayKey(paidAt(r)); byDay[k] = (byDay[k] || 0) + amountOf(r); });
+    var n = (S.period === 'today' || S.period === '7') ? 7 : 14, days = [], max = 0;
+    for (var i = 0; i < n; i++) {
+      var d = startOfDay(new Date()); d.setDate(d.getDate() - i);
+      var v = byDay[dayKey(d)] || 0; if (v > max) max = v;
+      days.push({ label: dayLabel(d), v: v });
+    }
+    var prod = {}, look = {};
+    sales.forEach(function (r) {
+      (r.items || []).forEach(function (it) {
+        var q = Number(it.qty) || 1, line = Number(it.line) || 0;
+        var pn = it.name || 'Item'; prod[pn] = prod[pn] || { q: 0, v: 0 }; prod[pn].q += q; prod[pn].v += line;
+        if (it.look) { look[it.look] = look[it.look] || { q: 0, v: 0 }; look[it.look].q += q; look[it.look].v += line; }
+      });
+    });
+    function top(o) { return Object.keys(o).map(function (k) { return { name: k, q: o[k].q, v: o[k].v }; }).sort(function (a, b) { return b.v - a.v || b.q - a.q; }).slice(0, 5); }
+    var toPaid = [], toDone = [];
+    S.reqs.forEach(function (r) {
+      var c = new Date(r.created_at);
+      (r.history || []).forEach(function (h) {
+        var t = new Date(h.at); if (t < from) return;
+        if (h.status === 'paid') toPaid.push(t - c);
+        if (h.status === 'delivered') toDone.push(t - c);
+      });
+    });
+    function avg(a) { if (!a.length) return null; var s = 0; a.forEach(function (x) { s += x; }); return s / a.length; }
+    var pipe = STATUSES.map(function (st) {
+      var list = S.reqs.filter(function (r) { return r.status === st[0]; }), v = 0; list.forEach(function (r) { v += amountOf(r); });
+      return { key: st[0], name: st[1], n: list.length, v: v };
+    });
+    var feed = [];
+    S.reqs.forEach(function (r) { events(r).forEach(function (e) { feed.push({ at: new Date(e.at), r: r, status: e.status }); }); });
+    feed.sort(function (a, b) { return b.at - a.at; });
+    return { sales: sales, sum: sum, days: days, max: max, products: top(prod), looks: top(look), avgPaid: avg(toPaid), avgDone: avg(toDone), pipe: pipe, feed: feed.slice(0, 15) };
+  }
+  function viewSales() {
+    who.innerHTML = '<small>' + esc(S.user.email) + '</small> <button class="btn line small" data-act="logout" type="button">Log out</button>';
+    var d = salesData();
+    var avg = d.sales.length ? Math.round(d.sum / d.sales.length) : 0;
+    var per = PERIODS.map(function (p) { return '<button type="button" class="btn line small" data-act="period" data-p="' + p[0] + '" aria-pressed="' + (S.period === p[0]) + '">' + p[1] + '</button>'; }).join('');
+    var open = d.pipe[0].n + d.pipe[1].n, openV = d.pipe[0].v + d.pipe[1].v;
+    var bars = d.days.map(function (x) { return '<div class="bar"><span>' + esc(x.label) + '</span><span><i class="' + (x.v ? '' : 'none') + '" style="width:' + (d.max ? Math.max(x.v ? 2 : 0, Math.round(x.v / d.max * 100)) : 0) + '%"></i></span><b>' + (x.v ? naira(x.v) : '-') + '</b></div>'; }).join('');
+    function topList(list) { return list.length ? list.map(function (x) { return '<div class="item"><strong>' + esc(x.name) + '</strong><div class="row-meta">' + x.q + ' sold &middot; ' + naira(x.v) + '</div></div>'; }).join('') : '<p class="hint">Nothing sold in this period yet.</p>'; }
+    var pipe = d.pipe.map(function (p) { return '<button type="button" class="pipe" data-act="pipe" data-st="' + p.key + '"><span><span class="tag ' + p.key + '">' + esc(p.name) + '</span> ' + p.n + (p.n === 1 ? ' order' : ' orders') + '</span><strong>' + (p.v ? naira(p.v) : '-') + '</strong></button>'; }).join('');
+    var feed = d.feed.length ? '<ul class="feed">' + d.feed.map(function (f) {
+      var label = f.status === 'received' ? (f.r.kind === 'custom' ? 'Custom request received' : 'Order received') : (STATUS_NAME[f.status] || f.status);
+      return '<li><strong>' + esc(label) + '</strong> &middot; ' + esc(f.r.ref) + ' &middot; ' + esc(f.r.name) + '<div class="row-meta">' + esc(when(f.at.toISOString())) + '</div></li>';
+    }).join('') + '</ul>' : '<p class="hint">Nothing yet.</p>';
+    app.innerHTML = tabsHtml() + '<h2>Sales</h2>' + msgHtml() +
+      '<div class="seg" role="group" aria-label="Period">' + per + '</div>' +
+      '<div class="kpis"><div class="kpi main"><span>Sales received</span><b>' + naira(d.sum) + '</b><span>' + d.sales.length + ' paid ' + (d.sales.length === 1 ? 'order' : 'orders') + ' &middot; average ' + naira(avg) + '</span></div>' +
+      '<div class="kpi"><span>Waiting (new + in progress)</span><b>' + open + '</b><span>' + (openV ? 'worth about ' + naira(openV) : 'no value yet') + '</span></div>' +
+      '<div class="kpi"><span>Delivered</span><b>' + d.pipe[3].n + '</b><span>all time</span></div>' +
+      '<div class="kpi"><span>Received to paid</span><b>' + (d.avgPaid == null ? '-' : esc(durDays(d.avgPaid))) + '</b><span>average</span></div>' +
+      '<div class="kpi"><span>Received to delivered</span><b>' + (d.avgDone == null ? '-' : esc(durDays(d.avgDone))) + '</b><span>average</span></div></div>' +
+      '<p class="hint">Sales count orders marked Paid or Delivered, on the day you marked them paid, at the amount received (or the order total if you did not enter one). Delivery fees are included only if you enter the amount received.</p>' +
+      '<div class="card"><h3 style="margin-top:0">Order progress</h3><p class="hint">Tap a row to see those orders.</p>' + pipe + '</div>' +
+      '<div class="card"><h3 style="margin-top:0">Sales by day</h3>' + bars + '</div>' +
+      '<div class="card"><h3 style="margin-top:0">Best sellers</h3>' + topList(d.products) + '<h3>Best designs</h3>' + topList(d.looks) + '</div>' +
+      '<div class="card"><h3 style="margin-top:0">Recent activity</h3>' + feed + '</div>';
+  }
+  function loadSigs(r) {
+    var need = (r.photos || []).filter(function (p) { return !S.sigs[p]; });
+    if (!need.length) return;
+    sb.storage.from(REQ_BUCKET).createSignedUrls(need, 3600).then(function (res) {
+      if (res.error) return;
+      (res.data || []).forEach(function (x) { if (x && x.signedUrl && x.path) S.sigs[x.path] = x.signedUrl; });
+      if (S.openId === r.id && S.tab === 'orders' && !S.form) render();
+    });
+  }
+  function frontCount(cat, exceptId) {
+    return S.products.filter(function (p) { return p.category === cat && p.show_on_front && p.active && p.id !== exceptId; }).length;
+  }
+  function storagePath(url) {
+    var m = String(url || '').match(/\/object\/public\/product-photos\/(.+)$/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      if (!/^image\//.test(file.type)) return reject(new Error('Please choose a photo (JPG or PNG).'));
+      if (file.size > 25 * 1024 * 1024) return reject(new Error('That photo is too big. Choose one under 25 MB.'));
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, MAX_PX / Math.max(w, h));
+        var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+        var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not prepare that photo.')); }, 'image/jpeg', 0.8);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('That file could not be read as a photo.')); };
+      img.src = url;
+    });
+  }
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+
+  /* ---------- views ---------- */
+  function msgHtml() { return S.msg ? '<div class="msg ' + S.msg.kind + '" role="' + (S.msg.kind === 'err' ? 'alert' : 'status') + '">' + esc(S.msg.text) + '</div>' : ''; }
+
+  function viewSetup() {
+    app.innerHTML = '<div class="card"><h2>Setup needed</h2><p>Open <strong>config.js</strong> and paste the Supabase project URL and public (anon) key, then reload this page.</p></div>';
+  }
+  function viewLogin() {
+    who.innerHTML = '';
+    app.innerHTML = '<div class="card"><h2>Owner log in</h2>' + msgHtml() +
+      '<form id="login" novalidate>' +
+      '<label for="em">Email</label><input id="em" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required>' +
+      '<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>' +
+      '<p style="margin-top:20px"><button class="btn block" type="submit"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Logging in...' : 'Log in') + '</button></p></form></div>';
+    document.getElementById('login').addEventListener('submit', onLogin);
+  }
+  function viewNotAllowed() {
+    who.innerHTML = '<small>' + esc(S.user.email) + '</small> <button class="btn line small" data-act="logout" type="button">Log out</button>';
+    app.innerHTML = '<div class="card"><h2>Not allowed</h2><p>This account is not allowed to change products. Log out and use the owner account.</p></div>';
+  }
+  function rowHtml(p) {
+    var tags = '';
+    if (p.show_on_front) tags += '<span class="tag">On shop front</span>';
+    if (!p.active) tags += '<span class="tag off">Hidden from customers</span>';
+    if (p.style) tags += '<span class="tag off">' + esc(p.style) + '</span>';
+    var conf = S.confirmId === p.id
+      ? '<div class="confirm" role="alertdialog" aria-label="Confirm delete"><strong>Delete this product for good?</strong><div class="actions"><button class="btn danger small" data-act="delete-yes" data-id="' + esc(p.id) + '" type="button">Yes, delete</button><button class="btn line small" data-act="delete-no" type="button">Cancel</button></div></div>'
+      : '';
+    return '<div class="row"><img class="thumb" src="' + esc(p.image_url) + '" alt="" loading="lazy">' +
+      '<div class="row-body"><div class="row-title">' + esc(p.look) + '</div>' +
+      '<div class="row-meta">' + esc(CAT_NAME[p.category] || p.category) + ' &middot; ' + (p.price != null ? '<strong>' + naira(p.price) + '</strong>' : 'range price') + '</div>' + tags +
+      '<div class="actions">' +
+      '<button class="btn line small" data-act="edit" data-id="' + esc(p.id) + '" type="button">Edit</button>' +
+      '<button class="btn line small" data-act="front" data-id="' + esc(p.id) + '" type="button">' + (p.show_on_front ? 'Remove from front' : 'Put on front') + '</button>' +
+      '<button class="btn line small" data-act="toggle" data-id="' + esc(p.id) + '" type="button">' + (p.active ? 'Hide' : 'Show again') + '</button>' +
+      '<button class="btn danger small" data-act="delete" data-id="' + esc(p.id) + '" type="button">Delete</button>' +
+      '</div>' + conf + '</div></div>';
+  }
+  function tabsHtml() {
+    var n = newCount(), w = revCount('pending');
+    return '<div class="tabs" role="navigation" aria-label="Sections">' +
+      '<button type="button" class="tab" data-act="tab-orders"' + (S.tab === 'orders' ? ' aria-current="page"' : '') + ' aria-label="Orders' + (n ? ', ' + n + ' new' : '') + '">Orders' + (n ? ' (' + n + ')' : '') + '</button>' +
+      '<button type="button" class="tab" data-act="tab-sales"' + (S.tab === 'sales' ? ' aria-current="page"' : '') + '>Sales</button>' +
+      '<button type="button" class="tab" data-act="tab-reviews"' + (S.tab === 'reviews' ? ' aria-current="page"' : '') + ' aria-label="Reviews' + (w ? ', ' + w + ' waiting for approval' : '') + '">Reviews' + (w ? ' (' + w + ')' : '') + '</button>' +
+      '<button type="button" class="tab" data-act="tab-products"' + (S.tab === 'products' ? ' aria-current="page"' : '') + '>Products</button></div>';
+  }
+  function viewReviews() {
+    who.innerHTML = '<small>' + esc(S.user.email) + '</small> <button class="btn line small" data-act="logout" type="button">Log out</button>';
+    if (S.revForm) return viewReviewForm();
+    var approved = S.revs.filter(function (r) { return r.status === 'approved'; });
+    var avg = approved.length ? approved.reduce(function (a, r) { return a + r.rating; }, 0) / approved.length : 0;
+    var summary = approved.length ? 'Shop rating: <strong>' + (Math.round(avg * 10) / 10).toFixed(1) + ' out of 5</strong> from ' + approved.length + (approved.length === 1 ? ' approved review' : ' approved reviews') + '.' : 'No approved reviews yet. Nothing is shown on the shop until you approve a review.';
+    var filters = [['pending', 'Waiting', revCount('pending')], ['approved', 'Approved', revCount('approved')], ['hidden', 'Hidden', revCount('hidden')], ['all', 'All', S.revs.length]].map(function (f) {
+      return '<button type="button" class="btn line small" data-act="rev-filter" data-f="' + f[0] + '" aria-pressed="' + (S.revFilter === f[0]) + '">' + f[1] + ' (' + f[2] + ')</button>';
+    }).join('');
+    var list = S.revs.filter(function (r) { return S.revFilter === 'all' || r.status === S.revFilter; });
+    var rows = list.map(function (r) {
+      var cls = r.status === 'pending' ? 'new' : (r.status === 'approved' ? 'paid' : 'off');
+      var lab = r.status === 'pending' ? 'Waiting for approval' : (r.status === 'approved' ? 'On the shop' : 'Hidden');
+      var btns = '';
+      if (r.status !== 'approved') btns += '<button type="button" class="btn small" data-act="rev-status" data-st="approved" data-id="' + esc(r.id) + '"' + (S.busy ? ' disabled' : '') + '>' + (r.status === 'hidden' ? 'Show on shop' : 'Approve') + '</button>';
+      if (r.status !== 'hidden') btns += '<button type="button" class="btn line small" data-act="rev-status" data-st="hidden" data-id="' + esc(r.id) + '"' + (S.busy ? ' disabled' : '') + '>' + (r.status === 'approved' ? 'Hide' : 'Reject') + '</button>';
+      btns += '<button type="button" class="btn danger small" data-act="rev-delete" data-id="' + esc(r.id) + '"' + (S.busy ? ' disabled' : '') + '>Delete</button>';
+      var conf = S.revConfirm === r.id ? '<div class="confirm" role="alertdialog" aria-label="Confirm delete"><strong>Delete this review for good?</strong><div class="actions"><button type="button" class="btn danger small" data-act="rev-delete-yes" data-id="' + esc(r.id) + '">Yes, delete</button><button type="button" class="btn line small" data-act="rev-delete-no">Cancel</button></div></div>' : '';
+      return '<div class="card rvc"><div class="req-top"><span class="rstars" role="img" aria-label="Rated ' + r.rating + ' out of 5">' + starsText(r.rating) + '</span><span class="tag ' + cls + '">' + lab + '</span></div>' +
+        '<div><strong>' + esc(r.name) + '</strong> <span class="tag off">' + (r.source === 'owner' ? 'Added by you' : 'Customer') + '</span></div>' +
+        '<div class="req-meta">' + esc(when(r.created_at)) + '</div>' + (r.comment ? '<p>' + esc(r.comment) + '</p>' : '<p class="hint">No written comment, stars only.</p>') +
+        '<div class="actions">' + btns + '</div>' + conf + '</div>';
+    }).join('');
+    var empty = S.revs.length ? 'Nothing in this list.' : 'No reviews yet. Customers can leave one at the bottom of the shop page, and you can add one yourself.';
+    app.innerHTML = tabsHtml() + '<h2>Customer reviews</h2>' + msgHtml() + '<p class="hint" style="margin:0 0 10px">' + summary + '</p>' +
+      '<p style="margin:10px 0"><button type="button" class="btn block" data-act="rev-new">+ Add a review myself</button></p>' +
+      '<div class="seg" role="group" aria-label="Show reviews">' + filters + '</div>' +
+      '<p class="hint"><button class="btn line small" data-act="rev-refresh" type="button">Refresh</button></p>' +
+      '<div>' + (rows || '<p>' + empty + '</p>') + '</div>';
+  }
+  function viewReviewForm() {
+    var f = S.revForm;
+    var opts = [5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (Number(f.rating) === n ? ' selected' : '') + '>' + n + (n === 1 ? ' star' : ' stars') + ' ' + starsText(n) + '</option>'; }).join('');
+    app.innerHTML = '<h2>Add a review</h2><div id="fmsg">' + msgHtml() + '</div>' +
+      '<p class="hint">Use this for a real review a customer sent you, for example on WhatsApp or Instagram. Ask their permission first, and use only what they actually wrote.</p>' +
+      '<form id="rform" class="card" novalidate>' +
+      '<label for="rv-n" style="margin-top:0">Customer name</label><input id="rv-n" type="text" maxlength="60" value="' + esc(f.name) + '" placeholder="First name is fine">' +
+      '<label for="rv-r">Rating</label><select id="rv-r">' + opts + '</select>' +
+      '<label for="rv-c">What they said (optional)</label><textarea id="rv-c" maxlength="600">' + esc(f.comment) + '</textarea>' +
+      '<p class="hint">It goes straight onto the shop page.</p>' +
+      '<p style="margin-top:24px"><button class="btn block" type="submit"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Saving...' : 'Save and show on the shop') + '</button></p>' +
+      '<p><button class="btn line block" data-act="rev-cancel" type="button"' + (S.busy ? ' disabled' : '') + '>Cancel</button></p></form>';
+    document.getElementById('rform').addEventListener('submit', onSaveReview);
+  }
+  function onSaveReview(e) {
+    e.preventDefault();
+    var name = document.getElementById('rv-n').value.trim();
+    var rating = Number(document.getElementById('rv-r').value);
+    var comment = document.getElementById('rv-c').value.trim();
+    S.revForm = { name: name, rating: rating, comment: comment };
+    if (name.length < 2) { setMsg('err', 'Add the customer name (at least 2 letters).'); return render(); }
+    if (!(rating >= 1 && rating <= 5)) { setMsg('err', 'Choose a rating from 1 to 5.'); return render(); }
+    S.busy = true; setMsg(null); render();
+    sb.from('reviews').insert({ name: name, rating: rating, comment: comment, source: 'owner', status: 'approved' }).then(function (r) {
+      if (r.error) throw r.error; return loadReviews();
+    }).then(function () { S.busy = false; S.revForm = null; S.revFilter = 'approved'; setMsg('ok', 'Review added. It is now on the shop.'); render(); })
+      .catch(function (err) { S.busy = false; setMsg('err', errText(err)); render(); });
+  }
+  function setReviewStatus(id, st) {
+    S.busy = true; setMsg(null);
+    sb.from('reviews').update({ status: st }).eq('id', id).then(function (r) {
+      if (r.error) throw r.error; return loadReviews();
+    }).then(function () { S.busy = false; setMsg('ok', st === 'approved' ? 'Approved. It is now on the shop.' : 'Hidden. It is not shown on the shop.'); render(); })
+      .catch(function (err) { S.busy = false; setMsg('err', errText(err)); render(); });
+  }
+  function deleteReview(id) {
+    S.busy = true; setMsg(null);
+    sb.from('reviews').delete().eq('id', id).then(function (r) {
+      if (r.error) throw r.error; return loadReviews();
+    }).then(function () { S.busy = false; S.revConfirm = null; setMsg('ok', 'Deleted.'); render(); })
+      .catch(function (err) { S.busy = false; setMsg('err', errText(err)); render(); });
+  }
+  function viewOrders() {
+    who.innerHTML = '<small>' + esc(S.user.email) + '</small> <button class="btn line small" data-act="logout" type="button">Log out</button>';
+    var q = S.reqQ.toLowerCase();
+    var list = S.reqs.filter(function (r) {
+      if (S.reqKind !== 'all' && r.kind !== S.reqKind) return false;
+      if (S.reqStatus !== 'all' && r.status !== S.reqStatus) return false;
+      if (q && (r.name + ' ' + r.ref + ' ' + r.phone).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var kindOpts = [['all', 'Orders and custom requests'], ['order', 'Orders only'], ['custom', 'Custom requests only']].map(function (k) { return '<option value="' + k[0] + '"' + (S.reqKind === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('');
+    var stOpts = '<option value="all">Any status</option>' + STATUSES.map(function (k) { return '<option value="' + k[0] + '"' + (S.reqStatus === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('');
+    var rows = list.map(function (r) {
+      var total = r.kind === 'order' && r.details && r.details.total != null ? ' &middot; <strong>' + naira(r.details.total) + '</strong>' : '';
+      var what = r.kind === 'custom' ? 'Custom request' : 'Order';
+      var ph = (r.photos && r.photos.length) ? ' &middot; ' + r.photos.length + ' photo' + (r.photos.length === 1 ? '' : 's') : '';
+      return '<button type="button" class="req' + (r.status === 'new' ? ' new' : '') + '" data-act="open" data-id="' + esc(r.id) + '">' +
+        '<div class="req-top"><span class="req-title">' + esc(r.name) + '</span><span class="tag ' + esc(r.status) + '">' + esc(STATUS_NAME[r.status] || r.status) + '</span></div>' +
+        '<div class="req-meta">' + what + ' ' + esc(r.ref) + total + ph + '</div><div class="req-meta">' + esc(when(r.created_at)) + '</div></button>';
+    }).join('');
+    app.innerHTML = tabsHtml() + '<h2>Orders and requests</h2>' + msgHtml() +
+      '<div class="toolbar"><div><label for="rq" style="margin-top:0">Search</label><input id="rq" type="text" value="' + esc(S.reqQ) + '" placeholder="Name, order number or phone" autocomplete="off"></div>' +
+      '<div><label for="rk" style="margin-top:0">Type</label><select id="rk">' + kindOpts + '</select></div>' +
+      '<div><label for="rs" style="margin-top:0">Status</label><select id="rs">' + stOpts + '</select></div></div>' +
+      '<p class="hint">' + list.length + ' shown. <button class="btn line small" data-act="refresh" type="button">Refresh</button></p>' +
+      '<div>' + (rows || '<p>' + (S.reqs.length ? 'Nothing matches.' : 'No orders or requests yet. They appear here when a customer taps send on WhatsApp.') + '</p>') + '</div>';
+    var qi = document.getElementById('rq');
+    qi.addEventListener('input', function (e) { S.reqQ = e.target.value; var pos = e.target.selectionStart; render(); var n = document.getElementById('rq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } });
+    document.getElementById('rk').addEventListener('change', function (e) { S.reqKind = e.target.value; render(); });
+    document.getElementById('rs').addEventListener('change', function (e) { S.reqStatus = e.target.value; render(); });
+  }
+  function viewRequest() {
+    var r = findReq(S.openId);
+    if (!r) { S.openId = null; return viewOrders(); }
+    who.innerHTML = '<small>' + esc(S.user.email) + '</small> <button class="btn line small" data-act="logout" type="button">Log out</button>';
+    var wa = waNum(r.phone);
+    var contact = '';
+    if (r.phone) {
+      contact = '<a class="btn line small" href="tel:' + esc(String(r.phone).replace(/[^\d+]/g, '')) + '">Call</a> ' +
+        '<a class="btn line small" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>';
+    }
+    var d = r.details || {};
+    var info = '<dl class="kv"><dt>Name</dt><dd>' + esc(r.name) + '</dd>';
+    if (r.phone) info += '<dt>Phone</dt><dd>' + esc(r.phone) + '</dd>';
+    if (r.kind === 'order') {
+      info += '<dt>Address</dt><dd>' + esc(r.address) + ', ' + esc(r.city) + ', ' + esc(r.area) + '</dd>';
+      if (r.notes) info += '<dt>Notes</dt><dd>' + esc(r.notes) + '</dd>';
+    } else {
+      if (d.piece) info += '<dt>Piece</dt><dd>' + esc(d.piece) + '</dd>';
+      if (d.colours) info += '<dt>Colours</dt><dd>' + esc(d.colours) + '</dd>';
+      if (d.size) info += '<dt>Size</dt><dd>' + esc(d.size) + '</dd>';
+      if (d.design) info += '<dt>Design</dt><dd>' + esc(d.design) + '</dd>';
+      if (d.other) info += '<dt>Other</dt><dd>' + esc(d.other) + '</dd>';
+    }
+    info += '<dt>Received</dt><dd>' + esc(when(r.created_at)) + '</dd></dl>';
+    var items = '';
+    if (r.kind === 'order') {
+      items = '<h3>Items</h3>' + (r.items || []).map(function (it) {
+        var bits = [];
+        if (it.style) bits.push(it.style);
+        if (it.look) bits.push('Photo: ' + it.look);
+        if (it.colour) bits.push('Colour: ' + it.colour);
+        if (it.size) bits.push('Size: ' + it.size);
+        if (it.notes) bits.push('Notes: ' + it.notes);
+        return '<div class="item"><strong>' + esc(it.qty) + ' &times; ' + esc(it.name) + '</strong> &middot; ' + (it.estimate ? 'from ' : '') + naira(it.line) +
+          (bits.length ? '<div class="row-meta">' + esc(bits.join(' · ')) + '</div>' : '') + '</div>';
+      }).join('') +
+      '<p><strong>Subtotal ' + (d.subtotalIsEstimate ? '(from) ' : '') + naira(r.subtotal) + '</strong>' + (d.delivery === 'TBC' ? '<br><span class="row-meta">Delivery fee not set yet. Confirm it with the customer.</span>' : (d.delivery != null ? '<br><span class="row-meta">Delivery ' + naira(d.delivery) + '</span>' : '')) +
+      (d.total != null ? '<br><strong>Total ' + naira(d.total) + '</strong>' : '') + '</p>';
+    }
+    var photos = '';
+    if (r.photos && r.photos.length) {
+      loadSigs(r);
+      photos = '<h3>Reference photos</h3><div class="photos">' + r.photos.map(function (p, i) {
+        var u = S.sigs[p];
+        return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" aria-label="Open photo ' + (i + 1) + ' full size"><img src="' + esc(u) + '" alt="Customer reference photo ' + (i + 1) + '"></a>' : '<div class="row-meta">Loading photo ' + (i + 1) + '...</div>';
+      }).join('') + '</div>';
+    }
+    var ev = events(r);
+    var tl = '<ol class="tl">' + ev.map(function (e, i) {
+      var label = e.status === 'received' ? (r.kind === 'custom' ? 'Request received' : 'Order received') : (STATUS_NAME[e.status] || e.status);
+      var since = i === 0 ? '' : '<small>' + esc(dur(new Date(e.at) - new Date(ev[i - 1].at))) + ' after the step before</small>';
+      return '<li><strong>' + esc(label) + '</strong><small>' + esc(when(e.at)) + '</small>' + since + '</li>';
+    }).join('') + '</ol>';
+    var sug = amountOf({ amount_paid: null, details: r.details, subtotal: r.subtotal });
+    var amountBox = '<label for="ra">Amount received (naira)</label><input id="ra" type="number" inputmode="numeric" min="0" step="1" value="' + esc(r.amount_paid == null ? '' : r.amount_paid) + '" placeholder="' + (sug ? 'e.g. ' + sug : 'e.g. 15000') + '">' +
+      '<p class="hint">What the customer actually paid you, including delivery. Leave empty to use the order total' + (r.kind === 'custom' ? ' (custom pieces have no total until you enter one)' : '') + '. This is what the Sales page adds up.</p>' +
+      '<p><button class="btn small" data-act="save-amount" data-id="' + esc(r.id) + '" type="button">Save amount</button></p>';
+    var seg = STATUSES.map(function (st) { return '<button type="button" class="btn line small" data-act="status" data-id="' + esc(r.id) + '" data-st="' + st[0] + '" aria-pressed="' + (r.status === st[0]) + '">' + st[1] + '</button>'; }).join('');
+    var conf = S.reqConfirm
+      ? '<div class="confirm" role="alertdialog" aria-label="Confirm delete"><strong>Delete this for good, with its photos?</strong><div class="actions"><button class="btn danger small" data-act="req-delete-yes" data-id="' + esc(r.id) + '" type="button">Yes, delete</button><button class="btn line small" data-act="req-delete-no" type="button">Cancel</button></div></div>'
+      : '<p style="margin-top:24px"><button class="btn danger small" data-act="req-delete" type="button">Delete</button></p>';
+    app.innerHTML = '<p><button class="btn line small" data-act="back-orders" type="button">&larr; All orders</button></p>' +
+      '<h2>' + (r.kind === 'custom' ? 'Custom request' : 'Order') + ' ' + esc(r.ref) + '</h2>' + msgHtml() +
+      '<div class="card">' + info + '<div class="actions">' + contact + '</div></div>' +
+      '<div class="card">' + items + photos + '</div>' +
+      '<div class="card"><h3 style="margin-top:0">Progress</h3>' + tl + '</div>' +
+      '<div class="card"><h3 style="margin-top:0">Status</h3><div class="seg" role="group" aria-label="Status">' + seg + '</div>' + amountBox +
+      '<label for="rn">Your note (only you see this)</label><textarea id="rn" maxlength="1000">' + esc(r.owner_note) + '</textarea>' +
+      '<p><button class="btn small" data-act="save-note" data-id="' + esc(r.id) + '" type="button">Save note</button></p></div>' + conf;
+  }
+  function viewList() {
+    who.innerHTML = '<small>' + esc(S.user.email) + '</small> <button class="btn line small" data-act="logout" type="button">Log out</button>';
+    var opts = '<option value="all">All categories</option>' + CATS.map(function (c) { return '<option value="' + c[0] + '"' + (S.filter === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('');
+    var list = S.products.filter(function (p) { return S.filter === 'all' || p.category === S.filter; });
+    app.innerHTML = tabsHtml() + '<h2>Products</h2>' + msgHtml() +
+      '<div class="toolbar"><div><label for="flt" style="margin-top:0">Show</label><select id="flt">' + opts + '</select></div>' +
+      '<div><button class="btn block" data-act="new" type="button">+ Add a product</button></div></div>' +
+      '<p class="hint">' + list.length + ' product' + (list.length === 1 ? '' : 's') + '. Up to ' + FRONT_MAX + ' photos per category can be on the shop front.</p>' +
+      '<div>' + (list.length ? list.map(rowHtml).join('') : '<p>Nothing here yet.</p>') + '</div>';
+    document.getElementById('flt').addEventListener('change', function (e) { S.filter = e.target.value; S.confirmId = null; render(); });
+  }
+  function viewForm() {
+    var f = S.form, isNew = !f.id;
+    who.innerHTML = '<small>' + esc(S.user.email) + '</small> <button class="btn line small" data-act="logout" type="button">Log out</button>';
+    var catOpts = CATS.map(function (c) { return '<option value="' + c[0] + '"' + (f.category === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('');
+    var styleOpts = [['', 'Not applicable'], ['Embellished', 'Embellished'], ['Non-embellished', 'Non-embellished']].map(function (s) { return '<option value="' + s[0] + '"' + (f.style === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('');
+    app.innerHTML = '<h2>' + (isNew ? 'Add a product' : 'Edit product') + '</h2><div id="fmsg">' + msgHtml() + '</div>' +
+      '<form id="pform" class="card" novalidate>' +
+      '<label for="f-cat" style="margin-top:0">Category</label><select id="f-cat">' + catOpts + '</select>' +
+      '<label for="f-look">What is it?</label><input id="f-look" type="text" maxlength="120" value="' + esc(f.look) + '" placeholder="e.g. Black beret with shells and pearls">' +
+      '<p class="hint">Short and clear. The customer sees this in their order.</p>' +
+      '<label for="f-style">Style</label><select id="f-style">' + styleOpts + '</select>' +
+      '<label for="f-price">Price in naira</label><input id="f-price" type="number" inputmode="numeric" min="1" step="1" value="' + esc(f.price == null ? '' : f.price) + '" placeholder="e.g. 5000">' +
+      '<p class="hint">Leave empty to show the category price range and confirm the price on WhatsApp.</p>' +
+      '<label for="f-photo">Photo' + (isNew ? '' : ' (leave empty to keep the current one)') + '</label><input id="f-photo" type="file" accept="image/*">' +
+      '<p class="hint" id="f-chosen">' + (S.file ? 'Chosen photo: <strong>' + esc(S.file.name) + '</strong>' : '') + '</p>' +
+      '<img id="f-prev" class="preview" alt="Photo preview" src="' + esc(S.file ? S.fileUrl : (f.image_url || '')) + '"' + ((S.file || f.image_url) ? '' : ' hidden') + '>' +
+      '<div class="check"><input id="f-front" type="checkbox"' + (f.show_on_front ? ' checked' : '') + '><label for="f-front" style="margin:0"><span>Show this photo on the shop front</span><p class="hint">Only ' + FRONT_MAX + ' per category. The rest are on the product page.</p></label></div>' +
+      '<p style="margin-top:24px"><button class="btn block" type="submit"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Saving...' : 'Save') + '</button></p>' +
+      '<p><button class="btn line block" data-act="cancel" type="button"' + (S.busy ? ' disabled' : '') + '>Cancel</button></p></form>';
+    document.getElementById('pform').addEventListener('submit', onSave);
+    document.getElementById('f-photo').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0]; var prev = document.getElementById('f-prev');
+      if (S.fileUrl) { URL.revokeObjectURL(S.fileUrl); S.fileUrl = ''; }
+      S.file = file || null;
+      document.getElementById('f-chosen').innerHTML = file ? 'Chosen photo: <strong>' + esc(file.name) + '</strong>' : '';
+      if (!file) { if (f.image_url) { prev.src = f.image_url; } else { prev.hidden = true; } return; }
+      S.fileUrl = URL.createObjectURL(file); prev.src = S.fileUrl; prev.hidden = false;
+    });
+  }
+  function render() {
+    if (!S.ready) return;
+    if (!sb) return viewSetup();
+    if (!S.user) return viewLogin();
+    if (!S.isAdmin) return viewNotAllowed();
+    if (S.form) return viewForm();
+    if (S.tab === 'sales') return viewSales();
+    if (S.tab === 'reviews') return viewReviews();
+    if (S.tab === 'orders') return S.openId ? viewRequest() : viewOrders();
+    return viewList();
+  }
+
+  /* ---------- actions ---------- */
+  function onLogin(e) {
+    e.preventDefault();
+    var em = document.getElementById('em').value.trim(), pw = document.getElementById('pw').value;
+    if (!em || !pw) { setMsg('err', 'Enter your email and password.'); return render(); }
+    S.busy = true; setMsg(null); render();
+    sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) {
+      if (r.error) throw r.error;
+      S.user = r.data.user; return afterLogin();
+    }).catch(function (err) {
+      S.busy = false; S.user = null;
+      setMsg('err', /invalid login/i.test(errText(err)) ? 'That email or password is not right.' : errText(err)); render();
+    });
+  }
+  function afterLogin() {
+    return sb.rpc('is_admin').then(function (r) {
+      if (r.error) throw r.error;
+      S.isAdmin = r.data === true;
+      return S.isAdmin ? Promise.all([loadProducts(), loadRequests(), loadReviews().catch(function () { /* reviews table not created yet: the other tabs still work */ })]) : null;
+    }).then(function () { S.busy = false; setMsg(null); render(); });
+  }
+  function logout() {
+    sb.auth.signOut().then(function () { S.user = null; S.isAdmin = false; S.products = []; S.reqs = []; S.revs = []; S.revForm = null; S.revConfirm = null; S.openId = null; S.sigs = {}; S.form = null; setMsg(null); render(); });
+  }
+  function refreshQuiet() { render(); loadRequests().then(function () { if ((S.tab === 'orders' || S.tab === 'sales') && !S.form && !S.openId) render(); }).catch(function () {}); }
+  function clearFile() { if (S.fileUrl) { URL.revokeObjectURL(S.fileUrl); } S.file = null; S.fileUrl = ''; }
+  function findP(id) { return S.products.filter(function (p) { return p.id === id; })[0]; }
+  function blankForm() { return { id: null, category: S.filter !== 'all' ? S.filter : 'berets', look: '', style: '', price: null, image_url: '', show_on_front: false }; }
+
+  function onSave(e) {
+    e.preventDefault();
+    if (S.busy) return;
+    var f = S.form;
+    var cat = document.getElementById('f-cat').value;
+    var look = document.getElementById('f-look').value.trim();
+    var style = document.getElementById('f-style').value;
+    var priceRaw = document.getElementById('f-price').value.trim();
+    var front = document.getElementById('f-front').checked;
+    var file = S.file;
+    var price = null;
+    if (priceRaw !== '') {
+      price = Number(priceRaw);
+      if (!/^\d+$/.test(priceRaw) || price < 1 || price > 10000000) { return formErr('Price must be a whole number of naira, for example 5000.'); }
+    }
+    if (look.length < 2) { return formErr('Say what the product is (at least 2 letters).'); }
+    if (!f.id && !file) { return formErr('Add a photo.'); }
+    if (front && frontCount(cat, f.id) >= FRONT_MAX) { return formErr('The shop front already has ' + FRONT_MAX + ' photos for ' + (CAT_NAME[cat] || cat) + '. Take one off the front first.'); }
+    // keep what was typed if validation fails
+    S.form = { id: f.id, category: cat, look: look, style: style, price: price, image_url: f.image_url, show_on_front: front };
+    S.busy = true; setMsg(null); render();
+    var oldPath = f.id ? storagePath(f.image_url) : null, newPath = null, newUrl = f.image_url;
+    var step = Promise.resolve();
+    if (file) {
+      step = shrink(file).catch(function (e) { clearFile(); throw e; }).then(function (blob) {
+        newPath = cat + '/' + uuid() + '.jpg';
+        return sb.storage.from(BUCKET).upload(newPath, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        newUrl = sb.storage.from(BUCKET).getPublicUrl(newPath).data.publicUrl;
+      });
+    }
+    step.then(function () {
+      var row = { category: cat, look: look, style: style, price: price, image_url: newUrl, show_on_front: front };
+      return f.id ? sb.from('products').update(row).eq('id', f.id) : sb.from('products').insert(row);
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      if (file && oldPath) { sb.storage.from(BUCKET).remove([oldPath]); }
+      return loadProducts();
+    }).then(function () {
+      S.busy = false; S.form = null; clearFile(); S.filter = cat; setMsg('ok', 'Saved.'); render();
+    }).catch(function (err) {
+      if (newPath) { sb.storage.from(BUCKET).remove([newPath]); }
+      S.busy = false; setMsg('err', errText(err)); render();
+    });
+  }
+  function formErr(text) { /* show a message on the open form without redrawing it, so typed values and the chosen photo stay */
+    setMsg('err', text);
+    var box = document.getElementById('fmsg');
+    if (box) { box.innerHTML = msgHtml(); if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' }); }
+  }
+  function simpleUpdate(id, patch, okText) {
+    S.busy = true; setMsg(null);
+    sb.from('products').update(patch).eq('id', id).then(function (r) {
+      if (r.error) throw r.error; return loadProducts();
+    }).then(function () { S.busy = false; setMsg('ok', okText); render(); })
+      .catch(function (err) { S.busy = false; setMsg('err', errText(err)); render(); });
+  }
+  function doDelete(id) {
+    var p = findP(id); if (!p) return;
+    var path = storagePath(p.image_url);
+    S.busy = true; setMsg(null);
+    sb.from('products').delete().eq('id', id).then(function (r) {
+      if (r.error) throw r.error;
+      if (path) { sb.storage.from(BUCKET).remove([path]); }
+      return loadProducts();
+    }).then(function () { S.busy = false; S.confirmId = null; setMsg('ok', 'Deleted.'); render(); })
+      .catch(function (err) { S.busy = false; setMsg('err', errText(err)); render(); });
+  }
+
+  function setStatus(id, st) {
+    S.busy = true; setMsg(null);
+    sb.from('requests').update({ status: st }).eq('id', id).then(function (r) {
+      if (r.error) throw r.error; return loadRequests();
+    }).then(function () { S.busy = false; setMsg('ok', 'Marked ' + (STATUS_NAME[st] || st).toLowerCase() + '.'); render(); })
+      .catch(function (err) { S.busy = false; setMsg('err', errText(err)); render(); });
+  }
+  function saveNote(id) {
+    var note = document.getElementById('rn').value.slice(0, 1000);
+    S.busy = true; setMsg(null);
+    sb.from('requests').update({ owner_note: note }).eq('id', id).then(function (r) {
+      if (r.error) throw r.error; return loadRequests();
+    }).then(function () { S.busy = false; setMsg('ok', 'Note saved.'); render(); })
+      .catch(function (err) { S.busy = false; setMsg('err', errText(err)); render(); });
+  }
+  function saveAmount(id) {
+    var raw = document.getElementById('ra').value.trim();
+    var val = null;
+    if (raw !== '') {
+      if (!/^\d+$/.test(raw) || Number(raw) > 100000000) { setMsg('err', 'Amount must be a whole number of naira, for example 15000.'); return render(); }
+      val = Number(raw);
+    }
+    S.busy = true; setMsg(null);
+    sb.from('requests').update({ amount_paid: val }).eq('id', id).then(function (r) {
+      if (r.error) throw r.error; return loadRequests();
+    }).then(function () { S.busy = false; setMsg('ok', val == null ? 'Amount cleared. The order total is used.' : 'Amount saved.'); render(); })
+      .catch(function (err) { S.busy = false; setMsg('err', errText(err)); render(); });
+  }
+  function deleteReq(id) {
+    var r = findReq(id); if (!r) return;
+    var paths = (r.photos || []).slice();
+    S.busy = true; setMsg(null);
+    sb.from('requests').delete().eq('id', id).then(function (x) {
+      if (x.error) throw x.error;
+      if (paths.length) { sb.storage.from(REQ_BUCKET).remove(paths); }
+      return loadRequests();
+    }).then(function () { S.busy = false; S.openId = null; S.reqConfirm = false; setMsg('ok', 'Deleted.'); render(); })
+      .catch(function (err) { S.busy = false; setMsg('err', errText(err)); render(); });
+  }
+  function refreshReqs() {
+    setMsg(null);
+    return loadRequests().then(function () { setMsg('ok', 'Up to date.'); render(); }).catch(function (err) { setMsg('err', errText(err)); render(); });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!t || t.disabled) return;
+    var act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    if (act === 'logout') return logout();
+    if (act === 'tab-orders') { S.tab = 'orders'; S.openId = null; S.form = null; setMsg(null); return refreshQuiet(); }
+    if (act === 'tab-products') { S.tab = 'products'; S.form = null; setMsg(null); return render(); }
+    if (act === 'tab-reviews') { S.tab = 'reviews'; S.openId = null; S.form = null; S.revForm = null; S.revConfirm = null; setMsg(null); render(); return loadReviews().then(function () { if (S.tab === 'reviews' && !S.revForm) render(); }).catch(function () {}); }
+    if (act === 'rev-filter') { S.revFilter = t.getAttribute('data-f'); S.revConfirm = null; return render(); }
+    if (act === 'rev-status') return setReviewStatus(id, t.getAttribute('data-st'));
+    if (act === 'rev-delete') { S.revConfirm = id; setMsg(null); return render(); }
+    if (act === 'rev-delete-no') { S.revConfirm = null; return render(); }
+    if (act === 'rev-delete-yes') return deleteReview(id);
+    if (act === 'rev-new') { S.revForm = { name: '', rating: 5, comment: '' }; setMsg(null); return render(); }
+    if (act === 'rev-cancel') { S.revForm = null; setMsg(null); return render(); }
+    if (act === 'rev-refresh') { setMsg(null); return loadReviews().then(function () { setMsg('ok', 'Up to date.'); render(); }).catch(function (err) { setMsg('err', errText(err)); render(); }); }
+    if (act === 'tab-sales') { S.tab = 'sales'; S.openId = null; S.form = null; setMsg(null); return refreshQuiet(); }
+    if (act === 'period') { S.period = t.getAttribute('data-p'); return render(); }
+    if (act === 'pipe') { S.tab = 'orders'; S.reqStatus = t.getAttribute('data-st'); S.reqKind = 'all'; S.reqQ = ''; S.openId = null; setMsg(null); return render(); }
+    if (act === 'save-amount') return saveAmount(id);
+    if (act === 'refresh') return refreshReqs();
+    if (act === 'open') { S.openId = id; S.reqConfirm = false; setMsg(null); return render(); }
+    if (act === 'back-orders') { S.openId = null; S.reqConfirm = false; setMsg(null); return refreshQuiet(); }
+    if (act === 'status') return setStatus(id, t.getAttribute('data-st'));
+    if (act === 'save-note') return saveNote(id);
+    if (act === 'req-delete') { S.reqConfirm = true; setMsg(null); return render(); }
+    if (act === 'req-delete-no') { S.reqConfirm = false; return render(); }
+    if (act === 'req-delete-yes') return deleteReq(id);
+    if (act === 'new') { clearFile(); S.form = blankForm(); setMsg(null); return render(); }
+    if (act === 'cancel') { S.form = null; clearFile(); setMsg(null); return render(); }
+    if (act === 'edit') { var p = findP(id); if (p) { clearFile(); S.form = { id: p.id, category: p.category, look: p.look, style: p.style, price: p.price, image_url: p.image_url, show_on_front: p.show_on_front }; setMsg(null); render(); } return; }
+    if (act === 'toggle') { var q = findP(id); if (q && !q.active && q.show_on_front && frontCount(q.category, q.id) >= FRONT_MAX) { setMsg('err', 'The shop front already has ' + FRONT_MAX + ' photos for ' + (CAT_NAME[q.category] || q.category) + '. Take one off the front before showing this one again, or remove it from the front.'); return render(); } if (q) simpleUpdate(id, { active: !q.active }, q.active ? 'Hidden from customers.' : 'Visible to customers again.'); return; }
+    if (act === 'front') {
+      var r = findP(id); if (!r) return;
+      if (!r.show_on_front && frontCount(r.category, r.id) >= FRONT_MAX) { setMsg('err', 'The shop front already has ' + FRONT_MAX + ' photos for ' + (CAT_NAME[r.category] || r.category) + '. Take one off the front first.'); return render(); }
+      return simpleUpdate(id, { show_on_front: !r.show_on_front }, r.show_on_front ? 'Taken off the shop front.' : 'Now on the shop front.');
+    }
+    if (act === 'delete') { S.confirmId = id; setMsg(null); return render(); }
+    if (act === 'delete-no') { S.confirmId = null; return render(); }
+    if (act === 'delete-yes') return doDelete(id);
+  });
+
+  /* ---------- start ---------- */
+  function start() {
+    var okCfg = cfg.supabaseUrl && cfg.supabaseAnonKey && !/^YOUR_/.test(cfg.supabaseUrl) && !/^YOUR_/.test(cfg.supabaseAnonKey);
+    if (okCfg && window.supabase && window.supabase.createClient) {
+      sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+    }
+    S.ready = true;
+    if (!sb) return render();
+    sb.auth.getSession().then(function (r) {
+      var sess = r.data && r.data.session;
+      if (sess && sess.user) { S.user = sess.user; return afterLogin(); }
+      render();
+    }).catch(function () { render(); });
+    sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') { S.user = null; S.isAdmin = false; render(); } });
+  }
+  start();
+})();
+</script>
+</body>
+</html>
